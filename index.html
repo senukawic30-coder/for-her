@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>❤️</title>
+
+<style>
+
+html, body{
+  margin:0;
+  padding:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  font-family: Arial, sans-serif;
+  background: radial-gradient(circle at top, #3a0000, #050000);
+  color:#ffd1dc;
+}
+
+/* LOGIN SCREEN */
+#loginScreen{
+  position:fixed;
+  inset:0;
+  background:radial-gradient(circle,#2a0000,#000);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  z-index:9999;
+}
+
+#loginBox{
+  background:rgba(0,0,0,0.6);
+  padding:30px;
+  border-radius:18px;
+  text-align:center;
+  box-shadow:0 0 25px #ff2e63;
+  width:280px;
+}
+
+#loginBox h2{
+  margin-bottom:20px;
+}
+
+#password{
+  width:100%;
+  padding:12px;
+  border:none;
+  outline:none;
+  border-radius:10px;
+  text-align:center;
+  background:#1b0000;
+  color:white;
+  box-sizing:border-box;
+}
+
+#loginBtn{
+  margin-top:15px;
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:10px;
+  background:#ff2e63;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+/* MAIN */
+#main{
+  width:100%;
+  height:100vh;
+  display:none;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  text-align:center;
+  padding:25px;
+  box-sizing:border-box;
+  position:relative;
+  z-index:2;
+}
+
+/* HEARTBEAT */
+#heartbeat{
+  position:fixed;
+  top:50%;
+  left:50%;
+  width:140px;
+  height:140px;
+  transform:translate(-50%, -50%) scale(1);
+  border-radius:50%;
+  background:radial-gradient(circle, rgba(255,46,99,0.35), transparent 70%);
+  filter:blur(10px);
+  opacity:0;
+  pointer-events:none;
+  z-index:1;
+}
+
+.pulse{
+  animation:pulse 0.35s ease;
+}
+
+@keyframes pulse{
+  0%{
+    transform:translate(-50%, -50%) scale(1);
+    opacity:0.3;
+  }
+
+  50%{
+    transform:translate(-50%, -50%) scale(1.25);
+    opacity:0.6;
+  }
+
+  100%{
+    transform:translate(-50%, -50%) scale(1);
+    opacity:0.3;
+  }
+}
+
+/* TEXT */
+#typing{
+  max-width:850px;
+  white-space:pre-line;
+  line-height:1.9;
+  font-size:1.08rem;
+  z-index:5;
+  position:relative;
+}
+
+/* apology dim */
+.dim{
+  color:#ffd1dc;
+  text-shadow:0 0 8px rgba(255,120,140,0.35);
+}
+
+/* proud glow */
+.glow{
+  color:#ff5b7f;
+  text-shadow:
+    0 0 10px #7a001f,
+    0 0 25px #ff2e63,
+    0 0 40px #ff2e63;
+}
+
+/* whisper */
+#whisper{
+  margin-top:30px;
+  opacity:0;
+  transition:3s ease;
+  font-size:1rem;
+  color:#ffd1dc;
+  text-shadow:0 0 10px #ff2e63;
+  z-index:10;
+}
+
+/* fade */
+#fadeBlack{
+  position:fixed;
+  inset:0;
+  background:black;
+  opacity:0;
+  transition:5s ease;
+  z-index:50;
+  pointer-events:none;
+}
+
+/* floating hearts */
+.heart{
+  position:absolute;
+  animation:floatUp 7s linear forwards;
+  opacity:0.8;
+}
+
+@keyframes floatUp{
+  0%{
+    transform:translateY(100vh) scale(0.7);
+    opacity:1;
+  }
+
+  100%{
+    transform:translateY(-10vh) scale(1.4);
+    opacity:0;
+  }
+}
+
+/* rose rain */
+.rose{
+  position:absolute;
+  animation:roseFall 5s linear forwards;
+}
+
+@keyframes roseFall{
+  0%{
+    transform:translateY(-10vh) rotate(0deg);
+    opacity:1;
+  }
+
+  100%{
+    transform:translateY(110vh) rotate(360deg);
+    opacity:0;
+  }
+}
+
+/* final rose */
+@keyframes finalRose{
+  0%{
+    transform:translateX(-50%) translateY(-10vh) rotate(0deg);
+    opacity:1;
+  }
+
+  100%{
+    transform:translateX(-50%) translateY(110vh) rotate(360deg);
+    opacity:0;
+  }
+}
+
+/* replay */
+#replayBtn{
+  position:fixed;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%);
+  padding:12px 22px;
+  border:none;
+  border-radius:12px;
+  background:#ff2e63;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+  opacity:0;
+  transition:2s ease;
+  z-index:999;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+
+  <div id="loginBox">
+
+    <h2>Enter Password ❤️</h2>
+
+    <input id="password" type="password" placeholder="••••••">
+
+    <button id="loginBtn" onclick="checkPassword()">
+      Enter
+    </button>
+
+    <p id="error" style="color:#ff8ca5;"></p>
+
+  </div>
+
+</div>
+
+<!-- MAIN -->
+<div id="main">
+
+  <div id="typing"></div>
+
+  <div id="whisper"></div>
+
+</div>
+
+<div id="heartbeat"></div>
+
+<div id="fadeBlack"></div>
+
+<button id="replayBtn" onclick="location.reload()">
+watch again ❤️
+</button>
+
+<script>
+
+const PASSWORD = "hem";
+
+/* 💔 APOLOGY MESSAGE */
+const message1 = `
+I’m sorry…
+
+I really am.
+
+I think I got too caught up in my own feelings sometimes… and I kept nagging you without realizing what you were actually carrying.
+
+You were already giving your best, baby… even on the days you were tired, even when things were heavy on you… you were still trying.
+
+And I didn’t always see that the way I should have.
+
+That’s on me.
+
+I should’ve been softer with you… more patient… more understanding… instead of adding pressure when you already had enough on your shoulders.
+
+But I see it now.
+
+And I’m proud of you for everything you’ve been handling… even when no one really notices how hard it is.
+
+I love you… not just when things are easy… but especially when I realize how much you’ve been quietly enduring ❤️
+`;
+
+/* 👑 PROUD MESSAGE */
+const message2 = `
+
+I keep thinking about her…
+
+How she’s doing nursing… how much effort she puts into it… how much she sacrifices without even talking about it most of the time.
+
+And I don’t know if I say it enough… but I’m really proud of her.
+
+Not in a loud way… just quietly, deeply proud.
+
+Because I know it’s not easy. I know the stress, the exhaustion, the emotional weight she carries every day.
+
+But she still shows up. She still tries. She still keeps going even when it’s hard.
+
+And maybe she doesn’t even see it yet… but I do.
+
+She’s stronger than she thinks.
+
+And I hope one day she understands… how much I admire her just for being who she is ❤️
+
+My princess… my nurse… my pride 👑
+`;
+
+/* LOGIN */
+function checkPassword(){
+
+  const input = document.getElementById("password").value;
+
+  if(input === PASSWORD){
+
+    document.getElementById("loginScreen").style.display = "none";
+
+    document.getElementById("main").style.display = "flex";
+
+    startExperience();
+
+  }else{
+
+    document.getElementById("error").innerText =
+    "Wrong password… ❤️";
+  }
+}
+
+/* HEARTS */
+function floatingHearts(){
+
+  setInterval(()=>{
+
+    const h = document.createElement("div");
+
+    h.className = "heart";
+
+    h.innerHTML = "❤️";
+
+    h.style.left = Math.random()*100 + "vw";
+
+    h.style.fontSize =
+    (15 + Math.random()*22) + "px";
+
+    document.body.appendChild(h);
+
+    setTimeout(()=>{
+      h.remove();
+    },7000);
+
+  },450);
+}
+
+/* 🌹 ROSE RAIN */
+function roseRain(){
+
+  for(let i=0;i<28;i++){
+
+    setTimeout(()=>{
+
+      const r = document.createElement("div");
+
+      r.className = "rose";
+
+      r.innerHTML = "🌹";
+
+      r.style.left = Math.random()*100 + "vw";
+
+      r.style.fontSize =
+      (18 + Math.random()*20) + "px";
+
+      document.body.appendChild(r);
+
+      setTimeout(()=>{
+        r.remove();
+      },5000);
+
+    },i*120);
+  }
+}
+
+/* TYPE FUNCTION */
+function typeText(text, className, speed, callback){
+
+  const el = document.getElementById("typing");
+
+  const beat = document.getElementById("heartbeat");
+
+  let wrapper = document.createElement("div");
+
+  wrapper.className = className;
+
+  el.appendChild(wrapper);
+
+  let i = 0;
+
+  function run(){
+
+    if(i < text.length){
+
+      wrapper.innerHTML += text.charAt(i);
+
+      /* 💓 heartbeat sync */
+      beat.style.opacity = 1;
+
+      beat.classList.remove("pulse");
+
+      void beat.offsetWidth;
+
+      beat.classList.add("pulse");
+
+      i++;
+
+      setTimeout(run, speed);
+
+    }else{
+
+      if(callback) callback();
+    }
+  }
+
+  run();
+}
+
+/* START */
+function startExperience(){
+
+  floatingHearts();
+
+  roseRain();
+
+  /* apology first */
+  typeText(message1, "dim", 38, ()=>{
+
+    setTimeout(()=>{
+
+      /* proud message */
+      typeText(message2, "glow", 42, ()=>{
+
+        endScene();
+
+      });
+
+    },2500);
+
+  });
+
+}
+
+/* FINAL ENDING */
+function endScene(){
+
+  const beat =
+  document.getElementById("heartbeat");
+
+  /* heartbeat slows */
+  setTimeout(()=>{
+
+    beat.style.transition = "4s ease";
+
+    beat.style.opacity = "0.08";
+
+    beat.style.transform =
+    "translate(-50%, -50%) scale(0.8)";
+
+  },500);
+
+  /* fade darker */
+  setTimeout(()=>{
+
+    document.getElementById("fadeBlack")
+    .style.opacity = 0.45;
+
+  },2500);
+
+  /* final rose */
+  setTimeout(()=>{
+
+    const rose =
+    document.createElement("div");
+
+    rose.innerHTML = "🌹";
+
+    rose.style.position = "fixed";
+
+    rose.style.left = "50%";
+
+    rose.style.top = "-10vh";
+
+    rose.style.transform =
+    "translateX(-50%)";
+
+    rose.style.fontSize = "34px";
+
+    rose.style.zIndex = "999";
+
+    rose.style.animation =
+    "finalRose 6s linear forwards";
+
+    document.body.appendChild(rose);
+
+  },4500);
+
+  /* final line */
+  setTimeout(()=>{
+
+    const whisper =
+    document.getElementById("whisper");
+
+    whisper.innerHTML =
+    "from your handsome idiot ❤️";
+
+    whisper.style.opacity = 1;
+
+  },6200);
+
+  /* replay */
+  setTimeout(()=>{
+
+    document.getElementById("replayBtn")
+    .style.opacity = 1;
+
+  },8500);
+}
+
+</script>
+
+</body>
+</html>
